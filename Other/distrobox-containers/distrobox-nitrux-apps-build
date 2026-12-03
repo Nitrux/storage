@@ -6,6 +6,22 @@
 set -euo pipefail
 
 
+# -- Select compilation or installation explicitly.
+
+if [[ $# -ne 1 ]]; then
+    echo "Usage: $(basename "$0") --compile | --install" >&2
+    exit 1
+fi
+
+case "$1" in
+    --compile|--install) MODE="$1" ;;
+    *)
+        echo "Usage: $(basename "$0") --compile | --install" >&2
+        exit 1
+        ;;
+esac
+
+
 # -- Resolve the target user's home directory even if invoked with sudo.
 
 USER_NAME="${SUDO_USER:-$USER}"
@@ -34,34 +50,40 @@ REPOS=(
     "$USER_HOME/GitHub/Nitrux/polkit-nx-agent"
     "$USER_HOME/GitHub/Nitrux/qmlgreet"
     "$USER_HOME/GitHub/Nitrux/qmlogout"
+    "$USER_HOME/GitHub/Nitrux/squiddy"
     "$USER_HOME/GitHub/Nitrux/valenz"
     "$USER_HOME/GitHub/Nitrux/wirecloak"
     "$USER_HOME/GitHub/Nitrux/xdg-desktop-portal-nx"
 )
 
 
-# -- Authenticate sudo upfront and keep the timestamp alive during the build.
-
-sudo -v
-while true; do sudo -n true; sleep 60; kill -0 "$$" || exit; done 2>/dev/null &
-SUDO_KEEP_ALIVE_PID=$!
-trap 'kill "$SUDO_KEEP_ALIVE_PID" 2>/dev/null || true' EXIT
+# -- Installation uses existing build directories.
 
 for dir in "${REPOS[@]}"; do
     if [[ ! -d "$dir" ]]; then
         echo "Error: Directory not found -> $dir" >&2
         exit 1
     fi
+    if [[ "$MODE" == "--install" && ! -f "$dir/build/cmake_install.cmake" ]]; then
+        echo "Error: No existing build to install -> $dir/build. Run --compile first." >&2
+        exit 1
+    fi
 done
 
 INSTALL_PREFIX=/usr
 
-cmake_args=(
-    -DCMAKE_INSTALL_PREFIX="$INSTALL_PREFIX"
-    -DCMAKE_BUILD_TYPE=Release
-)
-if [ "$(dpkg-architecture -qDEB_HOST_ARCH)" = "amd64" ]; then
-    cmake_args+=(-DCMAKE_CXX_FLAGS=-march=x86-64-v3)
+if [[ "$MODE" == "--install" ]]; then
+    unset DESTDIR
+fi
+
+if [[ "$MODE" == "--compile" ]]; then
+    cmake_args=(
+        -DCMAKE_INSTALL_PREFIX="$INSTALL_PREFIX"
+        -DCMAKE_BUILD_TYPE=Release
+    )
+    if [[ "$(uname -m)" == "x86_64" ]]; then
+        cmake_args+=(-DCMAKE_CXX_FLAGS=-march=x86-64-v3)
+    fi
 fi
 
 for dir in "${REPOS[@]}"; do
@@ -69,32 +91,37 @@ for dir in "${REPOS[@]}"; do
     build_dir="$dir/build"
 
     echo "=================================================="
-    echo "  Building: $project_name"
-    echo "=================================================="
+    if [[ "$MODE" == "--compile" ]]; then
+        echo "  Building: $project_name"
+        echo "=================================================="
 
-    project_cmake_args=("${cmake_args[@]}")
-    case "$project_name" in
-        marina|valenz|xdg-desktop-portal-nx)
-            # These projects use GNUInstallDirs and do not consume KDE_INSTALL_LIBDIR.
-            ;;
-        *)
-            project_cmake_args+=(
-                -DKDE_INSTALL_LIBDIR="lib/$(dpkg-architecture -qDEB_HOST_MULTIARCH)")
-            ;;
-    esac
+        sudo rm -rf -- "$build_dir"
 
-    sudo rm -rf -- "$build_dir"
+        if [[ ! -f "$dir/CMakeLists.txt" ]]; then
+            echo "Error: CMakeLists.txt not found in $dir" >&2
+            exit 1
+        fi
 
-    if [[ ! -f "$dir/CMakeLists.txt" ]]; then
-        echo "Error: CMakeLists.txt not found in $dir" >&2
-        exit 1
+        mkdir -p "$build_dir"
+        (
+            cd "$build_dir"
+            cmake .. "${cmake_args[@]}"
+            make -j"$(nproc)"
+        )
+    else
+        echo "  Installing: $project_name"
+        echo "=================================================="
+        (
+            cd "$build_dir"
+            sudo cmake --install .
+        )
     fi
-
-    cmake -S "$dir" -B "$build_dir" "${project_cmake_args[@]}"
-    cmake --build "$build_dir" --parallel "$(nproc)"
-    sudo env --unset=DESTDIR cmake --install "$build_dir"
 
     echo ""
 done
 
-echo "All Nitrux applications built and installed under $INSTALL_PREFIX"
+if [[ "$MODE" == "--compile" ]]; then
+    echo "All Nitrux applications compiled in their build/ directories"
+else
+    echo "All Nitrux applications installed under $INSTALL_PREFIX"
+fi

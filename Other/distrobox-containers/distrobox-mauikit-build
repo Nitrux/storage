@@ -6,10 +6,33 @@
 set -eu
 
 
+# -- Select compilation or installation explicitly.
+
+if [[ $# -ne 1 ]]; then
+    echo "Usage: $(basename "$0") --compile | --install" >&2
+    exit 1
+fi
+
+case "$1" in
+    --compile|--install) MODE="$1" ;;
+    *)
+        echo "Usage: $(basename "$0") --compile | --install" >&2
+        exit 1
+        ;;
+esac
+
+if [[ "$MODE" == "--install" ]]; then
+    echo "Installing existing builds into /usr..."
+fi
+
+
 # -- Resolve the target user's home directory even if invoked with sudo.
 
 USER_NAME="${SUDO_USER:-$USER}"
-USER_HOME="$(getent passwd "$USER_NAME" | cut -d: -f6)"
+if ! USER_HOME="$(getent passwd "$USER_NAME" | cut -d: -f6)" || [[ -z "$USER_HOME" || "$USER_HOME" == / ]]; then
+    echo "Error: Could not resolve a safe home directory for $USER_NAME." >&2
+    exit 1
+fi
 
 
 # MauiKit and every MauiKit component MUST be built with CMake and ECM.
@@ -36,49 +59,62 @@ REPOS=(
 )
 
 
-# -- Authenticate sudo upfront and keep the timestamp alive during the build.
-
-sudo -v
-while true; do sudo -n true; sleep 60; kill -0 "$$" || exit; done 2>/dev/null &
-SUDO_KEEP_ALIVE_PID=$!
-trap 'kill "$SUDO_KEEP_ALIVE_PID" 2>/dev/null || true' EXIT
-
-DEB_HOST_MULTIARCH="$(dpkg-architecture -qDEB_HOST_MULTIARCH)"
-INSTALL_PREFIX=/usr
-
-cmake_args=(-DCMAKE_INSTALL_PREFIX="$INSTALL_PREFIX"
-            -DKDE_INSTALL_LIBDIR="lib/$DEB_HOST_MULTIARCH"
-            -DCMAKE_BUILD_TYPE=Release)
-if [[ "$(dpkg-architecture -qDEB_HOST_ARCH)" == "amd64" ]]; then
-    cmake_args+=(-DCMAKE_CXX_FLAGS=-march=x86-64-v3)
-fi
+# -- Installation uses existing build directories.
 
 for dir in "${REPOS[@]}"; do
     if [[ ! -d "$dir" ]]; then
         echo "Error: Directory not found -> $dir" >&2
         exit 1
     fi
-
-    echo "=================================================="
-    echo "  Building: $(basename "$dir")"
-    echo "=================================================="
-
-    sudo rm -rf "$dir/build"
-
-    cmake -S "$dir" -B "$dir/build" "${cmake_args[@]}"
-    cmake --build "$dir/build" --parallel "$(nproc)"
-    sudo env --unset=DESTDIR cmake --install "$dir/build"
-
-    if [[ "$(basename "$dir")" == "mauikit-src" ]]; then
-        style_qmldir="/usr/lib/$DEB_HOST_MULTIARCH/qt6/qml/org/mauikit/style/qmldir"
-        style_plugin="/usr/lib/$DEB_HOST_MULTIARCH/qt6/qml/org/mauikit/style/libMauiStyle.so"
-        if [[ ! -f "$style_qmldir" || ! -f "$style_plugin" ]]; then
-            echo "Error: MauiKit style QML module was not installed at $style_qmldir" >&2
-            exit 1
-        fi
+    if [[ "$MODE" == "--install" && ! -f "$dir/build/cmake_install.cmake" ]]; then
+        echo "Error: No existing build to install -> $dir/build. Run --compile first." >&2
+        exit 1
     fi
+done
+
+INSTALL_PREFIX=/usr
+
+if [[ "$MODE" == "--install" ]]; then
+    unset DESTDIR
+fi
+
+if [[ "$MODE" == "--compile" ]]; then
+    cmake_args=(-DCMAKE_INSTALL_PREFIX="$INSTALL_PREFIX"
+                -DCMAKE_BUILD_TYPE=Release)
+    if [[ "$(uname -m)" == "x86_64" ]]; then
+        cmake_args+=(-DCMAKE_CXX_FLAGS=-march=x86-64-v3)
+    fi
+fi
+
+for dir in "${REPOS[@]}"; do
+    echo "=================================================="
+    if [[ "$MODE" == "--compile" ]]; then
+        echo "  Building: $(basename "$dir")"
+        echo "=================================================="
+
+        sudo rm -rf "$dir/build"
+
+        mkdir -p "$dir/build"
+        (
+            cd "$dir/build"
+            cmake .. "${cmake_args[@]}"
+            make -j"$(nproc)"
+        )
+    else
+        echo "  Installing: $(basename "$dir")"
+        echo "=================================================="
+        (
+            cd "$dir/build"
+            sudo cmake --install .
+        )
+    fi
+
 
     echo ""
 done
 
-echo "All components built and installed under $INSTALL_PREFIX"
+if [[ "$MODE" == "--compile" ]]; then
+    echo "All components compiled in their build/ directories"
+else
+    echo "All components installed under $INSTALL_PREFIX"
+fi

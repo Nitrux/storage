@@ -6,12 +6,31 @@
 set -euo pipefail
 
 
+# -- Select compilation or installation explicitly.
+
+if [[ $# -ne 1 ]]; then
+    echo "Usage: $(basename "$0") --compile | --install" >&2
+    exit 1
+fi
+
+case "$1" in
+    --compile|--install) MODE="$1" ;;
+    *)
+        echo "Usage: $(basename "$0") --compile | --install" >&2
+        exit 1
+        ;;
+esac
+
+if [[ "$MODE" == "--install" ]]; then
+    echo "Installing existing builds into /usr..."
+fi
+
+
 # -- Resolve the target user's home directory even if invoked with sudo.
 
 USER_NAME="${SUDO_USER:-$USER}"
-USER_HOME="$(getent passwd "$USER_NAME" | cut -d: -f6)"
-if [[ -z "$USER_HOME" || "$USER_HOME" == / ]]; then
-    echo "Error: Could not resolve a safe target user home directory." >&2
+if ! USER_HOME="$(getent passwd "$USER_NAME" | cut -d: -f6)" || [[ -z "$USER_HOME" || "$USER_HOME" == / ]]; then
+    echo "Error: Could not resolve a safe home directory for $USER_NAME." >&2
     exit 1
 fi
 
@@ -38,28 +57,31 @@ REPOS=(
 )
 
 
-# -- Authenticate sudo upfront and keep the timestamp alive during the build.
-
-sudo -v
-while true; do sudo -n true; sleep 60; kill -0 "$$" || exit; done 2>/dev/null &
-SUDO_KEEP_ALIVE_PID=$!
-trap 'kill "$SUDO_KEEP_ALIVE_PID" 2>/dev/null || true' EXIT
+# -- Installation uses existing build directories.
 
 for dir in "${REPOS[@]}"; do
     if [[ ! -d "$dir" ]]; then
         echo "Error: Directory not found -> $dir" >&2
         exit 1
     fi
+    if [[ "$MODE" == "--install" && ! -f "$dir/build/cmake_install.cmake" ]]; then
+        echo "Error: No existing build to install -> $dir/build. Run --compile first." >&2
+        exit 1
+    fi
 done
 
-DEB_HOST_MULTIARCH="$(dpkg-architecture -qDEB_HOST_MULTIARCH)"
 INSTALL_PREFIX=/usr
 
-cmake_args=(-DCMAKE_INSTALL_PREFIX="$INSTALL_PREFIX"
-            -DKDE_INSTALL_LIBDIR="lib/$DEB_HOST_MULTIARCH"
-            -DCMAKE_BUILD_TYPE=Release)
-if [[ "$(dpkg-architecture -qDEB_HOST_ARCH)" == "amd64" ]]; then
-    cmake_args+=(-DCMAKE_CXX_FLAGS=-march=x86-64-v3)
+if [[ "$MODE" == "--install" ]]; then
+    unset DESTDIR
+fi
+
+if [[ "$MODE" == "--compile" ]]; then
+    cmake_args=(-DCMAKE_INSTALL_PREFIX="$INSTALL_PREFIX"
+                -DCMAKE_BUILD_TYPE=Release)
+    if [[ "$(uname -m)" == "x86_64" ]]; then
+        cmake_args+=(-DCMAKE_CXX_FLAGS=-march=x86-64-v3)
+    fi
 fi
 
 for dir in "${REPOS[@]}"; do
@@ -67,21 +89,37 @@ for dir in "${REPOS[@]}"; do
     build_dir="$dir/build"
 
     echo "=================================================="
-    echo "  Building: $project_name"
-    echo "=================================================="
+    if [[ "$MODE" == "--compile" ]]; then
+        echo "  Building: $project_name"
+        echo "=================================================="
 
-    sudo rm -rf -- "$build_dir"
+        sudo rm -rf -- "$build_dir"
 
-    if [[ -f "$dir/CMakeLists.txt" ]]; then
-        cmake -S "$dir" -B "$build_dir" "${cmake_args[@]}"
-        cmake --build "$build_dir" --parallel "$(nproc)"
-        sudo env --unset=DESTDIR cmake --install "$build_dir"
+        if [[ -f "$dir/CMakeLists.txt" ]]; then
+            mkdir -p "$build_dir"
+            (
+                cd "$build_dir"
+                cmake .. "${cmake_args[@]}"
+                make -j"$(nproc)"
+            )
+        else
+            echo "Error: No supported build system found in $dir" >&2
+            exit 1
+        fi
     else
-        echo "Error: No supported build system found in $dir" >&2
-        exit 1
+        echo "  Installing: $project_name"
+        echo "=================================================="
+        (
+            cd "$build_dir"
+            sudo cmake --install .
+        )
     fi
 
     echo ""
 done
 
-echo "All Maui applications built and installed under $INSTALL_PREFIX"
+if [[ "$MODE" == "--compile" ]]; then
+    echo "All Maui applications compiled in their build/ directories"
+else
+    echo "All Maui applications installed under $INSTALL_PREFIX"
+fi
