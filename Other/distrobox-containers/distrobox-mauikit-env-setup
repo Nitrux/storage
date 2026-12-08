@@ -24,8 +24,8 @@ fi
 
 rm -f /etc/apt/sources.list /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources
 
-cp -r "$PWD"/container-setup/configs/files/apt_preferences/* /etc/apt/preferences.d/
-cp -r "$PWD"/container-setup/configs/files/apt_conf/* /etc/apt/apt.conf.d/
+cp -R "$PWD"/container-setup/configs/files/apt_preferences/* /etc/apt/preferences.d/
+cp -R "$PWD"/container-setup/configs/files/apt_conf/* /etc/apt/apt.conf.d/
 
 
 # -- Source APT commands as functions.
