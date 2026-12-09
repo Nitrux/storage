@@ -2,6 +2,10 @@
 #   Blocked Packages    #
 #########################
 
+Package: dbus-user-session
+Pin: release *
+Pin-Priority: -1
+
 Package: desktop-base
 Pin: release *
 Pin-Priority: -1
@@ -18,11 +22,23 @@ Package: k3b-i18n
 Pin: release *
 Pin-Priority: -1
 
+Package: libsystemd*
+Pin: release *
+Pin-Priority: -1
+
 Package: libtss2-esys0
 Pin: release *
 Pin-Priority: -1
 
 Package: plymouth-theme-spinner
+Pin: release *
+Pin-Priority: -1
+
+Package: systemd
+Pin: release *
+Pin-Priority: -1
+
+Package: systemd-sysv
 Pin: release *
 Pin-Priority: -1
 
