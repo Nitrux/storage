@@ -20,7 +20,7 @@ dpkg_force_remove() { /usr/bin/dpkg --remove --no-triggers --force-remove-essent
 
 REMOVE_DEB_BITS_PKGS=(apt apt-transport-https apt-utils)
 for pkg in "${REMOVE_DEB_BITS_PKGS[@]}"; do
-    if dpkg-query -W -f='${Status}' "$pkg" 2>/dev/null | grep -q "install ok installed"; then
+    if grep -q "install ok installed" < <(dpkg-query -W -f='${Status}' "$pkg" 2>/dev/null); then
         dpkg_force_remove "$pkg" || true
     fi
 done
