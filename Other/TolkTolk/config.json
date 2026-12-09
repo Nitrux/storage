@@ -7,6 +7,14 @@
     "it",
     "fr"
   ],
+  "inference": {
+    "gpu-server": true,
+    "devices": ["Vulkan1"],
+    "split_mode": "none",
+    "threads": 8,
+    "gpu_layers": "auto",
+    "batch_size": 8
+  },
   "repositories": [
     "~/GitHub/Nitrux/appfinder",
     "~/GitHub/Nitrux/cinderward",
@@ -22,7 +30,6 @@
     "~/GitHub/Nitrux/maui-pix",
     "~/GitHub/Nitrux/maui-settings",
     "~/GitHub/Nitrux/maui-shelf",
-    "~/GitHub/Nitrux/maui-shell",
     "~/GitHub/Nitrux/maui-station",
     "~/GitHub/Nitrux/maui-vvave",
     "~/GitHub/Nitrux/mauikit-accounts-src",
