@@ -1,0 +1,214 @@
+# SPDX-License-Identifier: BSD-3-Clause
+# Copyright 2026 <Uri Herrera <uri_herrera@nxos.org>>
+
+FROM scratch
+
+ARG DEBIAN_FRONTEND=noninteractive
+
+# The amd64 rootfs archive is supplied as the build context.
+ADD rootfs.tar.xz /
+
+RUN set -eu; \
+    test "$(dpkg --print-architecture)" = amd64; \
+    mkdir -p /etc/apt/keyrings /etc/apt/preferences.d /etc/apt/apt.conf.d; \
+    rm -f /etc/apt/sources.list /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources; \
+    printf '%s\n' \
+        'Types: deb' \
+        'URIs: https://snapshot.debian.org/archive/debian/20261105T143010Z' \
+        'Suites: testing testing-updates' \
+        'Components: main non-free non-free-firmware contrib' \
+        'Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg' \
+        'Architectures: amd64' \
+        > /etc/apt/sources.list.d/debian.sources; \
+    printf '%s\n' \
+        'Acquire::Check-Valid-Until "false";' \
+        'Acquire::Check-Date "false";' \
+        'Dpkg::Options { "--force-confnew"; };' \
+        > /etc/apt/apt.conf.d/bypass_metadata_checks.conf; \
+    printf '%s\n' \
+        'Acquire::Retries "10";' \
+        > /etc/apt/apt.conf.d/retry_downloads.conf; \
+    printf '%s\n' \
+        'Package: desktop-base' \
+        'Pin: release *' \
+        'Pin-Priority: -1' \
+        '' \
+        'Package: initscripts' \
+        'Pin: release *' \
+        'Pin-Priority: -1' \
+        '' \
+        'Package: k3b' \
+        'Pin: release *' \
+        'Pin-Priority: -1' \
+        '' \
+        'Package: k3b-i18n' \
+        'Pin: release *' \
+        'Pin-Priority: -1' \
+        '' \
+        'Package: libtss2-esys0' \
+        'Pin: release *' \
+        'Pin-Priority: -1' \
+        '' \
+        'Package: plymouth-theme-spinner' \
+        'Pin: release *' \
+        'Pin-Priority: -1' \
+        '' \
+        'Package: sysvinit-core' \
+        'Pin: release *' \
+        'Pin-Priority: -1' \
+        > /etc/apt/preferences.d/package_preferences; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends ca-certificates curl gnupg wget; \
+    curl -fsSL https://packagecloud.io/nitrux/mauikit/gpgkey -o /tmp/nitrux-mauikit.key; \
+    gpg --dearmor --yes -o /etc/apt/keyrings/nitrux-mauikit.gpg /tmp/nitrux-mauikit.key; \
+    curl -fsSL https://packagecloud.io/nitrux/testing/gpgkey -o /tmp/nitrux-testing.key; \
+    gpg --dearmor --yes -o /etc/apt/keyrings/nitrux-testing.gpg /tmp/nitrux-testing.key; \
+    chmod 0644 /etc/apt/keyrings/nitrux-mauikit.gpg /etc/apt/keyrings/nitrux-testing.gpg; \
+    rm -f /tmp/nitrux-mauikit.key /tmp/nitrux-testing.key; \
+    printf '%s\n' \
+        'Types: deb' \
+        'Description: Nitrux Testing Repo' \
+        'URIs: https://packagecloud.io/nitrux/testing/debian/' \
+        'Suites: duke' \
+        'Components: main' \
+        'Signed-By: /etc/apt/keyrings/nitrux-testing.gpg' \
+        'Enabled: yes' \
+        '' \
+        'Types: deb' \
+        'Description: Nitrux MauiKit Repo' \
+        'URIs: https://packagecloud.io/nitrux/mauikit/debian/' \
+        'Suites: duke' \
+        'Components: main' \
+        'Signed-By: /etc/apt/keyrings/nitrux-mauikit.gpg' \
+        'Enabled: yes' \
+        > /etc/apt/sources.list.d/nitrux-mauikit.sources; \
+    printf '%s\n' \
+        'Package: *' \
+        'Pin: origin packagecloud.io' \
+        'Pin-Priority: 600' \
+        > /etc/apt/preferences.d/repository_preferences; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends \
+        appstream \
+        apt-file \
+        automake \
+        autotools-dev \
+        build-essential \
+        clang-tidy \
+        clazy \
+        cmake \
+        curl \
+        devscripts \
+        equivs \
+        extra-cmake-modules \
+        ffmpeg \
+        ffmpegthumbs \
+        gettext \
+        git \
+        gnupg2 \
+        kdegraphics-thumbnailers \
+        kio-extras \
+        kquickimageeditor-dev \
+        libarchive-dev \
+        libavcodec-dev \
+        libavformat-dev \
+        libavutil-dev \
+        libcddb2-dev \
+        libcdio-cdda-dev \
+        libcdio-dev \
+        libcdio-paranoia-dev \
+        libdbus-1-dev \
+        libexiv2-dev \
+        libgme-dev \
+        libgtk-3-dev \
+        libgtk-4-dev \
+        libjack-jackd2-dev \
+        libkexiv2qt6-dev \
+        libkf6archive-dev \
+        libkf6auth-dev \
+        libkf6bluezqt-dev \
+        libkf6calendarcore-dev \
+        libkf6colorscheme-dev \
+        libkf6config-dev \
+        libkf6coreaddons-dev \
+        libkf6filemetadata-dev \
+        libkf6i18n-dev \
+        libkf6iconthemes-dev \
+        libkf6idletime-dev \
+        libkf6kcmutils-bin \
+        libkf6kcmutils-dev \
+        libkf6kio-dev \
+        libkf6modemmanagerqt-dev \
+        libkf6networkmanagerqt-dev \
+        libkf6notifications-dev \
+        libkf6pty-dev \
+        libkf6sonnet-dev \
+        libkf6syntaxhighlighting-dev \
+        libkf6windowsystem-dev \
+        liblayershellqtinterface-dev \
+        libleptonica-dev \
+        libmp3lame-dev \
+        libmpcdec-dev \
+        libmpv-dev \
+        libogg-dev \
+        libopencv-dev \
+        libopus-dev \
+        libopusfile-dev \
+        libpam0g-dev \
+        libpipewire-0.3-dev \
+        libpolkit-qt6-1-dev \
+        libpoppler-private-dev \
+        libpoppler-qt6-dev \
+        libpulse-dev \
+        libpwquality-dev \
+        libsecret-1-dev \
+        libshout-dev \
+        libsoxr-dev \
+        libspa-0.2-dev \
+        libtag1-dev \
+        libtesseract-dev \
+        libvorbis-dev \
+        libwayland-dev \
+        libwildmidi-dev \
+        libxcb-icccm4-dev \
+        libxcb-shape0-dev \
+        libxcursor-dev \
+        libyaml-cpp-dev \
+        lintian \
+        micro \
+        nlohmann-json3-dev \
+        qcoro-qt6-dev \
+        qml6-module-qt5compat-graphicaleffects \
+        qml6-module-qtquick-controls \
+        qml6-module-qtquick-shapes \
+        qt6-5compat-dev \
+        qt6-base-dev \
+        qt6-base-dev-tools \
+        qt6-base-private-dev \
+        qt6-declarative-dev \
+        qt6-declarative-dev-tools \
+        qt6-declarative-private-dev \
+        qt6-image-formats-plugins \
+        qt6-location-dev \
+        qt6-multimedia-dev \
+        qt6-positioning-dev \
+        qt6-qmllint-plugins \
+        qt6-svg-dev \
+        qt6-wayland-private-dev \
+        qt6-webengine-dev \
+        ripgrep \
+        shellcheck \
+        tesseract-ocr-all \
+        wireplumber; \
+    apt-get install -y --no-install-recommends \
+        luv-icon-theme \
+        plasma-integration; \
+    apt-file update; \
+    apt-get -y autoremove; \
+    if [ ! -e /etc/xdg/applications.menu ]; then \
+        wget -P /etc/xdg https://raw.githubusercontent.com/Nitrux/nitrux-system-settings/refs/heads/main/etc/xdg/menus/applications.menu; \
+    fi; \
+    apt-get clean; \
+    rm -rf /var/lib/apt/lists/*
+
+CMD ["/bin/bash"]
