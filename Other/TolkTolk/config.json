@@ -13,7 +13,190 @@
     "split_mode": "none",
     "threads": 8,
     "gpu_layers": "auto",
-    "batch_size": 8
+    "batch_size": 1,
+    "parallel_requests": 4
+  },
+  "terminology": {
+    "es": {
+      "Dock": {
+        "preferred": "Dock",
+        "context": "Desktop application launcher and running-app switcher; distinct from a toolbar or taskbar. Use the preferred term in labels and sentences."
+      },
+      "Clipboard": {
+        "preferred": "portapapeles",
+        "context": "Operating-system clipboard used by Copy, Cut, and Paste for text, paths, and other data. It is not a copy queue or a clipboard-manager application."
+      },
+      "git vim tmux": {
+        "preferred": "git vim tmux",
+        "context": "Literal example of a space-separated package-name list. Keep all package identifiers unchanged."
+      },
+      "Copy Path to Clipboard": {
+        "preferred": "Copiar ruta al portapapeles",
+        "context": "File-manager action: copy the filesystem path to the operating-system clipboard for pasting."
+      },
+      "Nitrux PolicyKit Agent": {
+        "preferred": "Nitrux PolicyKit Agent",
+        "context": "Application title of the Nitrux PolicyKit authentication agent. Preserve the product name."
+      }
+    },
+    "zh_CN": {
+      "Dock": {
+        "preferred": "程序坞",
+        "context": "Desktop application launcher and running-app switcher; distinct from a toolbar or taskbar. Use the preferred term in labels and sentences."
+      },
+      "Clipboard": {
+        "preferred": "剪贴板",
+        "context": "Operating-system clipboard used by Copy, Cut, and Paste for text, paths, and other data. It is not a copy queue or a clipboard-manager application."
+      },
+      "git vim tmux": {
+        "preferred": "git vim tmux",
+        "context": "Literal example of a space-separated package-name list. Keep all package identifiers unchanged."
+      },
+      "Copy Path to Clipboard": {
+        "preferred": "将路径复制到剪贴板",
+        "context": "File-manager action: copy the filesystem path to the operating-system clipboard for pasting."
+      },
+      "Nitrux PolicyKit Agent": {
+        "preferred": "Nitrux PolicyKit Agent",
+        "context": "Application title of the Nitrux PolicyKit authentication agent. Preserve the product name."
+      },
+      "Use Workspace Settings to synchronize window border colors and Vicinae with your theme.": {
+        "preferred": "使用工作区设置，将窗口边框颜色和 Vicinae 与主题同步。",
+        "context": "Appearance settings guidance. Preserve Vicinae as the application name and do not add Markdown quoting."
+      }
+    },
+    "de": {
+      "Dock": {
+        "preferred": "Dock",
+        "context": "Desktop application launcher and running-app switcher; distinct from a toolbar or taskbar. Use the preferred term in labels and sentences."
+      },
+      "Clipboard": {
+        "preferred": "Zwischenablage",
+        "context": "Operating-system clipboard used by Copy, Cut, and Paste for text, paths, and other data. It is not a copy queue or a clipboard-manager application."
+      },
+      "git vim tmux": {
+        "preferred": "git vim tmux",
+        "context": "Literal example of a space-separated package-name list. Keep all package identifiers unchanged."
+      },
+      "Copy Path to Clipboard": {
+        "preferred": "Pfad in die Zwischenablage kopieren",
+        "context": "File-manager action: copy the filesystem path to the operating-system clipboard for pasting."
+      },
+      "Nitrux PolicyKit Agent": {
+        "preferred": "Nitrux PolicyKit Agent",
+        "context": "Application title of the Nitrux PolicyKit authentication agent. Preserve the product name."
+      },
+      "Maui.FlexSectionItem feedback": {
+        "preferred": "Rückmeldung mit Maui.FlexSectionItem",
+        "context": "Demo section about presenting feedback using the Maui.FlexSectionItem QML type."
+      },
+      "Use TextField for short, editable values. Choose password masking for secrets and explain the expected input.": {
+        "preferred": "Verwenden Sie TextField für kurze, bearbeitbare Werte. Verwenden Sie für vertrauliche Daten die Passwortmaskierung und erläutern Sie die erwartete Eingabe.",
+        "context": "QML control guidance; TextField is an immutable type name."
+      }
+    },
+    "pt_BR": {
+      "Dock": {
+        "preferred": "Dock",
+        "context": "Desktop application launcher and running-app switcher; distinct from a toolbar or taskbar. Use the preferred term in labels and sentences."
+      },
+      "Clipboard": {
+        "preferred": "área de transferência",
+        "context": "Operating-system clipboard used by Copy, Cut, and Paste for text, paths, and other data. It is not a copy queue or a clipboard-manager application."
+      },
+      "git vim tmux": {
+        "preferred": "git vim tmux",
+        "context": "Literal example of a space-separated package-name list. Keep all package identifiers unchanged."
+      },
+      "Copy Path to Clipboard": {
+        "preferred": "Copiar caminho para a área de transferência",
+        "context": "File-manager action: copy the filesystem path to the operating-system clipboard for pasting."
+      },
+      "Nitrux PolicyKit Agent": {
+        "preferred": "Nitrux PolicyKit Agent",
+        "context": "Application title of the Nitrux PolicyKit authentication agent. Preserve the product name."
+      },
+      "Power saver at or below": {
+        "preferred": "Economia de energia quando igual ou inferior a",
+        "context": "Battery threshold label followed by a separate numeric control. Do not append a percent sign to the label."
+      }
+    },
+    "it": {
+      "Dock": {
+        "preferred": "Dock",
+        "context": "Desktop application launcher and running-app switcher; distinct from a toolbar or taskbar. Use the preferred term in labels and sentences."
+      },
+      "Clipboard": {
+        "preferred": "appunti",
+        "context": "Operating-system clipboard used by Copy, Cut, and Paste for text, paths, and other data. It is not a copy queue or a clipboard-manager application."
+      },
+      "git vim tmux": {
+        "preferred": "git vim tmux",
+        "context": "Literal example of a space-separated package-name list. Keep all package identifiers unchanged."
+      },
+      "Copy Path to Clipboard": {
+        "preferred": "Copia percorso negli appunti",
+        "context": "File-manager action: copy the filesystem path to the operating-system clipboard for pasting."
+      },
+      "Nitrux PolicyKit Agent": {
+        "preferred": "Nitrux PolicyKit Agent",
+        "context": "Application title of the Nitrux PolicyKit authentication agent. Preserve the product name."
+      },
+      "DNS over HTTPS": {
+        "preferred": "DNS over HTTPS",
+        "context": "Standard protocol name, also known as DoH; preserve this established technical name."
+      },
+      "File manager": {
+        "preferred": "Gestore di file",
+        "context": "Application category for browsing and managing files."
+      },
+      "Play all": {
+        "preferred": "Riproduci tutto",
+        "context": "Media-player action to play every item in the current list."
+      },
+      "File backend": {
+        "preferred": "Backend dei file",
+        "context": "Software backend that provides file operations."
+      },
+      "Linux swap": {
+        "preferred": "Linux swap",
+        "context": "Standard filesystem/partition type label for Linux swap space; preserve the technical type name."
+      },
+      "Use TextField for short, editable values. Choose password masking for secrets and explain the expected input.": {
+        "preferred": "Usa TextField per valori brevi e modificabili. Attiva la mascheratura delle password per i dati riservati e spiega il formato di input previsto.",
+        "context": "QML control guidance; TextField is an immutable type name."
+      }
+    },
+    "fr": {
+      "Dock": {
+        "preferred": "Dock",
+        "context": "Desktop application launcher and running-app switcher; distinct from a toolbar or taskbar. Use the preferred term in labels and sentences."
+      },
+      "Clipboard": {
+        "preferred": "presse-papiers",
+        "context": "Operating-system clipboard used by Copy, Cut, and Paste for text, paths, and other data. It is not a copy queue or a clipboard-manager application."
+      },
+      "git vim tmux": {
+        "preferred": "git vim tmux",
+        "context": "Literal example of a space-separated package-name list. Keep all package identifiers unchanged."
+      },
+      "Copy Path to Clipboard": {
+        "preferred": "Copier le chemin dans le presse-papiers",
+        "context": "File-manager action: copy the filesystem path to the operating-system clipboard for pasting."
+      },
+      "Nitrux PolicyKit Agent": {
+        "preferred": "Nitrux PolicyKit Agent",
+        "context": "Application title of the Nitrux PolicyKit authentication agent. Preserve the product name."
+      },
+      "Non participant": {
+        "preferred": "Non-participant",
+        "context": "Calendar attendee participation role: a person who does not participate."
+      },
+      "Home (/home)": {
+        "preferred": "Dossier personnel (/home)",
+        "context": "Installer filesystem role for the user home directory; preserve the /home mount path."
+      }
+    }
   },
   "repositories": [
     "~/GitHub/Nitrux/appfinder",
@@ -50,6 +233,7 @@
     "~/GitHub/Nitrux/qmlogout",
     "~/GitHub/Nitrux/sbman-cpp",
     "~/GitHub/Nitrux/squiddy",
+    "~/GitHub/Nitrux/toma",
     "~/GitHub/Nitrux/valenz",
     "~/GitHub/Nitrux/wirecloak",
     "~/GitHub/Nitrux/xdg-desktop-portal-nx"
