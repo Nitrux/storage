@@ -6,23 +6,33 @@
 set -euo pipefail
 
 
-# -- Select compilation or installation explicitly.
+# -- Select compilation, installation, or both explicitly.
 
-if [[ $# -ne 1 ]]; then
-    echo "Usage: $(basename "$0") --compile | --install" >&2
+COMPILE=false
+INSTALL=false
+
+if [[ $# -eq 0 ]]; then
+    echo "Usage: $(basename "$0") --compile [--install] | --install" >&2
     exit 1
 fi
 
-case "$1" in
-    --compile|--install) MODE="$1" ;;
-    *)
-        echo "Usage: $(basename "$0") --compile | --install" >&2
-        exit 1
-        ;;
-esac
+for arg in "$@"; do
+    case "$arg" in
+        --compile) COMPILE=true ;;
+        --install) INSTALL=true ;;
+        *)
+            echo "Usage: $(basename "$0") --compile [--install] | --install" >&2
+            exit 1
+            ;;
+    esac
+done
 
-if [[ "$MODE" == "--install" ]]; then
-    echo "Installing existing builds into /usr..."
+if "$INSTALL"; then
+    if "$COMPILE"; then
+        echo "Building and installing each component into /usr in dependency order..."
+    else
+        echo "Installing existing builds into /usr..."
+    fi
 fi
 
 
@@ -57,26 +67,26 @@ REPOS=(
 )
 
 
-# -- Installation uses existing build directories.
+# -- Installation without compilation uses existing build directories.
 
 for dir in "${REPOS[@]}"; do
     if [[ ! -d "$dir" ]]; then
         echo "Error: Directory not found -> $dir" >&2
         exit 1
     fi
-    if [[ "$MODE" == "--install" && ! -f "$dir/build/cmake_install.cmake" ]]; then
-        echo "Error: No existing build to install -> $dir/build. Run --compile first." >&2
+    if ! "$COMPILE" && [[ ! -f "$dir/build/cmake_install.cmake" ]]; then
+        echo "Error: No existing build to install -> $dir/build. Run --compile first, or use --compile --install." >&2
         exit 1
     fi
 done
 
 INSTALL_PREFIX=/usr
 
-if [[ "$MODE" == "--install" ]]; then
+if "$INSTALL"; then
     unset DESTDIR
 fi
 
-if [[ "$MODE" == "--compile" ]]; then
+if "$COMPILE"; then
     cmake_args=(-DCMAKE_INSTALL_PREFIX="$INSTALL_PREFIX"
                 -DCMAKE_BUILD_TYPE=Release)
     if [[ "$(uname -m)" == "x86_64" ]]; then
@@ -89,7 +99,7 @@ for dir in "${REPOS[@]}"; do
     build_dir="$dir/build"
 
     echo "=================================================="
-    if [[ "$MODE" == "--compile" ]]; then
+    if "$COMPILE"; then
         echo "  Building: $project_name"
         echo "=================================================="
 
@@ -106,7 +116,9 @@ for dir in "${REPOS[@]}"; do
             echo "Error: No supported build system found in $dir" >&2
             exit 1
         fi
-    else
+    fi
+
+    if "$INSTALL"; then
         echo "  Installing: $project_name"
         echo "=================================================="
         (
@@ -118,8 +130,8 @@ for dir in "${REPOS[@]}"; do
     echo ""
 done
 
-if [[ "$MODE" == "--compile" ]]; then
-    echo "All Maui applications compiled in their build/ directories"
-else
+if "$INSTALL"; then
     echo "All Maui applications installed under $INSTALL_PREFIX"
+else
+    echo "All Maui applications compiled in their build/ directories"
 fi

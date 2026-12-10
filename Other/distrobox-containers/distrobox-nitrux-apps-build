@@ -6,20 +6,34 @@
 set -euo pipefail
 
 
-# -- Select compilation or installation explicitly.
+# -- Select compilation, installation, or both explicitly.
 
-if [[ $# -ne 1 ]]; then
-    echo "Usage: $(basename "$0") --compile | --install" >&2
+COMPILE=false
+INSTALL=false
+
+if [[ $# -eq 0 ]]; then
+    echo "Usage: $(basename "$0") --compile [--install] | --install" >&2
     exit 1
 fi
 
-case "$1" in
-    --compile|--install) MODE="$1" ;;
-    *)
-        echo "Usage: $(basename "$0") --compile | --install" >&2
-        exit 1
-        ;;
-esac
+for arg in "$@"; do
+    case "$arg" in
+        --compile) COMPILE=true ;;
+        --install) INSTALL=true ;;
+        *)
+            echo "Usage: $(basename "$0") --compile [--install] | --install" >&2
+            exit 1
+            ;;
+    esac
+done
+
+if "$INSTALL"; then
+    if "$COMPILE"; then
+        echo "Building and installing each component into /usr in dependency order..."
+    else
+        echo "Installing existing builds into /usr..."
+    fi
+fi
 
 
 # -- Resolve the target user's home directory even if invoked with sudo.
@@ -44,12 +58,15 @@ REPOS=(
     "$USER_HOME/GitHub/Nitrux/appfinder"
     "$USER_HOME/GitHub/Nitrux/cinderward"
     "$USER_HOME/GitHub/Nitrux/desklock"
+    "$USER_HOME/GitHub/Nitrux/hcvl-framework"
     "$USER_HOME/GitHub/Nitrux/marina"
     "$USER_HOME/GitHub/Nitrux/nudge-osd"
     "$USER_HOME/GitHub/Nitrux/nuts-cpp"
+    "$USER_HOME/GitHub/Nitrux/onward"
     "$USER_HOME/GitHub/Nitrux/polkit-nx-agent"
     "$USER_HOME/GitHub/Nitrux/qmlgreet"
     "$USER_HOME/GitHub/Nitrux/qmlogout"
+    "$USER_HOME/GitHub/Nitrux/sbman-cpp"
     "$USER_HOME/GitHub/Nitrux/squiddy"
     "$USER_HOME/GitHub/Nitrux/valenz"
     "$USER_HOME/GitHub/Nitrux/wirecloak"
@@ -57,26 +74,29 @@ REPOS=(
 )
 
 
-# -- Installation uses existing build directories.
+# -- Installation without compilation uses existing build directories.
 
 for dir in "${REPOS[@]}"; do
+    if ! "$COMPILE" && [[ "${dir##*/}" == "squiddy" ]]; then
+        continue
+    fi
     if [[ ! -d "$dir" ]]; then
         echo "Error: Directory not found -> $dir" >&2
         exit 1
     fi
-    if [[ "$MODE" == "--install" && ! -f "$dir/build/cmake_install.cmake" ]]; then
-        echo "Error: No existing build to install -> $dir/build. Run --compile first." >&2
+    if ! "$COMPILE" && [[ ! -f "$dir/build/cmake_install.cmake" ]]; then
+        echo "Error: No existing build to install -> $dir/build. Run --compile first, or use --compile --install." >&2
         exit 1
     fi
 done
 
 INSTALL_PREFIX=/usr
 
-if [[ "$MODE" == "--install" ]]; then
+if "$INSTALL"; then
     unset DESTDIR
 fi
 
-if [[ "$MODE" == "--compile" ]]; then
+if "$COMPILE"; then
     cmake_args=(
         -DCMAKE_INSTALL_PREFIX="$INSTALL_PREFIX"
         -DCMAKE_BUILD_TYPE=Release
@@ -91,7 +111,7 @@ for dir in "${REPOS[@]}"; do
     build_dir="$dir/build"
 
     echo "=================================================="
-    if [[ "$MODE" == "--compile" ]]; then
+    if "$COMPILE"; then
         echo "  Building: $project_name"
         echo "=================================================="
 
@@ -108,7 +128,9 @@ for dir in "${REPOS[@]}"; do
             cmake .. "${cmake_args[@]}"
             make -j"$(nproc)"
         )
-    else
+    fi
+
+    if "$INSTALL" && [[ "$project_name" != "squiddy" ]]; then
         echo "  Installing: $project_name"
         echo "=================================================="
         (
@@ -120,8 +142,8 @@ for dir in "${REPOS[@]}"; do
     echo ""
 done
 
-if [[ "$MODE" == "--compile" ]]; then
-    echo "All Nitrux applications compiled in their build/ directories"
-else
+if "$INSTALL"; then
     echo "All Nitrux applications installed under $INSTALL_PREFIX"
+else
+    echo "All Nitrux applications compiled in their build/ directories"
 fi
