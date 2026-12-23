@@ -1,0 +1,22 @@
+{
+  "languages": [
+    "es",
+    "zh_CN",
+    "de",
+    "pt_BR",
+    "it",
+    "fr"
+  ],
+  "inference": {
+    "gpu-server": true,
+    "devices": ["Vulkan1"],
+    "split_mode": "none",
+    "threads": 8,
+    "gpu_layers": "auto",
+    "batch_size": 1,
+    "parallel_requests": 4
+  },
+  "repositories": [
+    "~/GitHub/Nitrux/marina"
+  ]
+}
