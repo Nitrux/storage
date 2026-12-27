@@ -66,6 +66,8 @@ REPOS=(
     "$USER_HOME/GitHub/Nitrux/mauikit-texteditor-src"
     "$USER_HOME/GitHub/Nitrux/mauikit-terminal-src"
     "$USER_HOME/GitHub/Nitrux/mauikit-system-src"
+    "$USER_HOME/GitHub/Nitrux/mauikit-share-src"
+    "$USER_HOME/GitHub/Nitrux/mauikit-safestorage-src"
 )
 
 
