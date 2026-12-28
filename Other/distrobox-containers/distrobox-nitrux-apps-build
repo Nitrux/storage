@@ -71,6 +71,7 @@ REPOS=(
     "$USER_HOME/GitHub/Nitrux/valenz"
     "$USER_HOME/GitHub/Nitrux/wirecloak"
     "$USER_HOME/GitHub/Nitrux/xdg-desktop-portal-nx"
+    
 )
 
 
