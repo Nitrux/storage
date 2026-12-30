@@ -14,7 +14,7 @@ RUN set -eu; \
     rm -f /etc/apt/sources.list /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources; \
     printf '%s\n' \
         'Types: deb' \
-        'URIs: https://snapshot.debian.org/archive/debian/20261105T143010Z' \
+        'URIs: https://snapshot.debian.org/archive/debian/20261217T083433Z' \
         'Suites: testing testing-updates' \
         'Components: main non-free non-free-firmware contrib' \
         'Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg' \
